@@ -11,7 +11,7 @@ options to include or exclude subject-level random effects (`include_re`), filte
 
 ## Installation
 
-You can install the development version of STAT600FinalPackage from [GitHub](https://github.com/brianp-ctrl/STAT600FinalPackage.git) with:
+You can install the development version of STAT600FinalPackage from [GitHub](https://github.com/brianp-ctrl/STAT600FinalPackage) with:
 
 ``` r
 # install.packages("devtools")
