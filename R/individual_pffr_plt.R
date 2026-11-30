@@ -67,8 +67,16 @@ individual_pffr_plt = function(model,
     # We are getting the smooth label of given individual.(To have an exact expression to exclude in predict funtion)
     smooth_labels <- vapply(model$smooth, function(x) x$label, character(1))
     re_terms <- unname(grep(paste0("\\b", id_col, "\\b"), smooth_labels, value = TRUE))
-    y_pred <- stats::predict(model, newdata = data, exclude = re_terms, reformat = TRUE)
-  }
+
+    # Let's make sure there even was individual fitted in the model
+    if (length(re_terms) > 0) {
+      y_pred <- do.call(
+        stats::predict,
+        list(object = model, newdata = data, exclude = re_terms, reformat = TRUE)
+      )
+    } else {
+      y_pred <- stats::predict(model, newdata = data, reformat = TRUE)
+    }  }
 
   # We are going to also get rid of predictions that the actual values do not exist
   y_pred[is.na(y_actual)] <- NA
