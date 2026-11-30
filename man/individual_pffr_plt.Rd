@@ -9,6 +9,7 @@ individual_pffr_plt(
   data,
   id_col,
   id = NULL,
+  condition_col = NULL,
   include_re = TRUE,
   where_to_save = NULL
 )
@@ -26,6 +27,9 @@ plots for each of the id in the column of this chosen column.}
 \item{id}{Optional vector of specific subject IDs to plot. If you would like to see only a
 specific individuals rather than all the plots across all individual,
 you can provide the specific ids here to view the plots of only selected few. Defaults to \code{NULL}.}
+
+\item{condition_col}{Optional column name specifying treatment/condition levels when
+subjects have repeated measurements across conditions. Defaults to \code{NULL}.}
 
 \item{include_re}{Logical input to decide whether to include subject random effects. Defaults to \code{TRUE}.}
 
