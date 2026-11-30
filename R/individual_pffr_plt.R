@@ -1,4 +1,4 @@
-utils::globalVariables(c("yind", "Value", "Type"))
+utils::globalVariables(c("yind", "Value", "Type", "curve_id"))
 
 #' Plot of Individual Actual vs. Predicted for pffr Model.
 #'
@@ -13,6 +13,8 @@ utils::globalVariables(c("yind", "Value", "Type"))
 #' you can provide the specific ids here to view the plots of only selected few. Defaults to \code{NULL}.
 #' @param include_re Logical input to decide whether to include subject random effects. Defaults to \code{TRUE}.
 #' @param where_to_save Optional directory path to save the plot PNG. Defaults to \code{NULL}.
+#' @param condition_col Optional column name specifying treatment/condition levels when
+#' subjects have repeated measurements across conditions. Defaults to \code{NULL}.
 #'
 #' @returns A \code{ggplot} object.
 #' @export
@@ -36,6 +38,7 @@ individual_pffr_plt = function(model,
                                data,
                                id_col,
                                id = NULL,
+                               condition_col = NULL,
                                include_re = TRUE,
                                where_to_save = NULL){
 
@@ -51,6 +54,10 @@ individual_pffr_plt = function(model,
     stop(sprintf("Column '%s' not found in `data`.", id_col))
   }
 
+  # Let's check that condition_col exists in data if supplied
+  if (!is.null(condition_col) && !condition_col %in% names(data)) {
+    stop(sprintf("Column '%s' not found in `data`.", condition_col))
+  }
   # Now, let's extract domain index and actual response variable
   yind = model$pffr$yind
   response_name = all.vars(stats::formula(model))[1]
@@ -76,8 +83,8 @@ individual_pffr_plt = function(model,
       )
     } else {
       y_pred <- stats::predict(model, newdata = data, reformat = TRUE)
-    }  }
-
+    }
+  }
   # We are going to also get rid of predictions that the actual values do not exist
   y_pred[is.na(y_actual)] <- NA
 
@@ -88,7 +95,9 @@ individual_pffr_plt = function(model,
   n_window = length(yind)
 
   base_df = data.frame(
+    curve_id = rep(seq_len(n_obs), n_window),
     id = rep(data[[id_col]], n_window),
+    condition = if (!is.null(condition_col)) rep(data[[condition_col]], n_window) else NA,
     yind = rep(yind, each = n_obs),
     Actual = as.vector(y_actual),
     Predicted = as.vector(y_pred),
@@ -105,18 +114,39 @@ individual_pffr_plt = function(model,
 
   # Now creating data frame for plotting...
       plot_df <- rbind(
-        data.frame(id = base_df$id, yind = base_df$yind, Type = "Actual", Value = base_df$Actual),
-        data.frame(id = base_df$id, yind = base_df$yind, Type = "Predicted", Value = base_df$Predicted)
+        data.frame(curve_id = base_df$curve_id, id = base_df$id, condition = base_df$condition, yind = base_df$yind, Type = "Actual", Value = base_df$Actual),
+        data.frame(curve_id = base_df$curve_id, id = base_df$id, condition = base_df$condition, yind = base_df$yind, Type = "Predicted", Value = base_df$Predicted)
       )
 
 
   # Creating plots now
-    p <- ggplot2::ggplot(plot_df, ggplot2::aes(x = yind, y = Value, color = Type, linetype = Type)) +
+  if (!is.null(condition_col)) {
+    p <- ggplot2::ggplot(plot_df,
+                         ggplot2::aes(x = yind,
+                                      y = Value,
+                                      color = factor(condition),
+                                      linetype = Type,
+                                      group = interaction(curve_id, Type))) +
+      ggplot2::geom_line(linewidth = 0.8) +
+      ggplot2::facet_wrap(~ id) +
+      ggplot2::labs(x = "Functional Index (t)", y = response_name, color = condition_col) +
+      ggplot2::theme_bw()
+  }else{
+    p <- ggplot2::ggplot(
+      plot_df,
+      ggplot2::aes(
+        x = yind,
+        y = Value,
+        color = Type,
+        linetype = Type,
+        group = interaction(curve_id, Type)
+      )
+    ) +
       ggplot2::geom_line(linewidth = 0.8) +
       ggplot2::facet_wrap(~ id) +
       ggplot2::labs(x = "Functional Index (t)", y = response_name) +
       ggplot2::theme_bw()
-
+}
 
   # Now saving the plots produced!
 
