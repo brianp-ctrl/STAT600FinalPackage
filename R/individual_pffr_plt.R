@@ -1,4 +1,4 @@
-utils::globalVariables(c("yind", "Value", "Type", "curve_id"))
+utils::globalVariables(c("yind", "Value", "Type", "curve_id", "condition"))
 
 #' Plot of Individual Actual vs. Predicted for pffr Model.
 #'
