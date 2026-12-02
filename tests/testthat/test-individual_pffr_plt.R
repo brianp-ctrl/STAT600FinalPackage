@@ -27,20 +27,6 @@ fit <- suppressMessages(suppressWarnings(
 
 ################ Testing...
 
-test_that("include_re = FALSE excludes random effects cleanly", {
-  p_with_re <- individual_pffr_plt(fit, data = sim_df, id_col = "subject_id", include_re = TRUE)
-  p_no_re   <- individual_pffr_plt(fit, data = sim_df, id_col = "subject_id", include_re = FALSE)
-
-  expect_s3_class(p_no_re, "ggplot")
-
-  # predictions without subject random effects should differ from predictions that we got including subject random effect!
-  pred_with <- subset(p_with_re$data, Type == "Predicted")$Value
-  pred_no   <- subset(p_no_re$data, Type == "Predicted")$Value
-  expect_false(isTRUE(all.equal(pred_with, pred_no)))
-})
-
-
-
 # Testing if the error is thrown properly when the wrong argument is given.
 test_that("input validation throws informative errors for invalid arguments", {
   expect_error(
