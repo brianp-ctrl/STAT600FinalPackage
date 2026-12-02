@@ -88,3 +88,14 @@ test_that("missing response values are masked and where_to_save writes PNG clean
   # PNG file should be created in the requested directory
   expect_true(file.exists(file.path(tmp_dir, "individual_pffr_plt.png")))
 })
+
+
+# Testing if the products we get including individual random effect or not are indeed different.
+test_that("include_re = FALSE excludes random effects cleanly", {
+  p_with_re <- individual_pffr_plt(fit, data = sim_df, id_col = "subject_id", include_re = TRUE)
+  p_no_re   <- individual_pffr_plt(fit, data = sim_df, id_col = "subject_id", include_re = FALSE)
+
+  pred_with <- subset(p_with_re$data, Type == "Predicted")$Value
+  pred_no   <- subset(p_no_re$data, Type == "Predicted")$Value
+  expect_false(isTRUE(all.equal(pred_with, pred_no)))
+})
