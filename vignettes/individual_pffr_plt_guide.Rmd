@@ -10,10 +10,47 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
 )
 ```
 
-```{r setup}
+## Overview
+
+When fitting function-on-scalar regression models with `refund::pffr()`, plotting the fitted function can be frustrating, either that the funcion to plot is long, or there are simply too many individuals to plot $t$. 
+
+`STAT600FinalPackage` provides `individual_pffr_plt()` to inspect subject-level actual versus predicted trajectories, subset specific individuals, compare repeated experimental conditions. It also provides an option to toggle subject-specific random effects on or off.
+
+```{r setup, message = FALSE, warning = FALSE}
 library(STAT600FinalPackage)
+library(refund)
+```
+
+## 1. Simulating Functional Data and Fitting a `pffr` Model
+
+Let's simulate functional curves across $T = 30$ evaluation points for 6 subjects assigned to two groups/treatments (`A` and `B`)! - including subject-level random intercepts `s(subject_id, bs = "re")`.
+
+```{r simulate-data, message = FALSE, warning = FALSE}
+set.seed(42)
+t_grid = seq(0, 1, length.out = 30)
+
+sim_df = data.frame(
+  subject_id = factor(paste0("subj_", 1:6)),
+  group      = factor(rep(c("A", "B"), each = 3))
+)
+
+subj_effects = c(-1.0, 0.2, 0.9, -0.8, 0.4, 1.1)
+group_shift  = ifelse(sim_df$group == "B", 1.2, 0.0)
+
+sim_df$Y = I(t(sapply(1:6, function(i) {
+  sin(2 * pi * t_grid) + group_shift[i] * cos(pi * t_grid) +
+    subj_effects[i] + rnorm(length(t_grid), sd = 0.25)
+})))
+
+fit = pffr(
+  Y ~ group + s(subject_id, bs = "re"),
+  yind = t_grid,
+  data = sim_df
+)
 ```
