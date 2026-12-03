@@ -54,3 +54,72 @@ fit = pffr(
   data = sim_df
 )
 ```
+
+
+## 2. Plotting All Subjects (Including Random Effects)
+
+By default (`include_re = TRUE`), `individual_pffr_plt()` shows each subject's observed curve (`Actual`, solid line) against their subject-specific fitted trajectory (`Predicted`, dashed line).
+
+```{r plot-all}
+individual_pffr_plt(fit, data = sim_df, id_col = "subject_id")
+```
+
+## 3. Subsetting Specific Individuals (`id`)
+
+In your study, if you have too many subjects, plotting every individual at once becomes cluttered. When you call `individual_pffr_plt()` There is an option to pass a vector of subject IDs to `id` to inspect specific cases closely.
+
+```{r plot-subset}
+individual_pffr_plt(
+  fit,
+  data   = sim_df,
+  id_col = "subject_id",
+  id     = c("subj_1", "subj_4")
+)
+```
+
+
+## 4. Excluding Subject Random Effects (`include_re = FALSE`)
+
+Setting `include_re = FALSE` removes the subject-level random effect (`s(subject_id, bs = "re")`), plotting the population-level mean trajectory for each subject's covariate profile on top of their observed curve. Comparing this against `include_re = TRUE` will show how much variation is explained by individual random intercepts versus fixed group effects!
+
+```{r plot-no-re}
+individual_pffr_plt(
+  fit,
+  data       = sim_df,
+  id_col     = "subject_id",
+  id         = c("subj_1", "subj_4"),
+  include_re = FALSE
+)
+```
+
+## 5. Repeated Measures Across Conditions (`condition_col`)
+
+When each subject is measured under multiple experimental conditions, you can provide `condition_col` to color trajectories by condition within each subject's facet while keeping actual (solid) and predicted (dashed) lines distinct.
+
+```{r plot-conditions, message = FALSE, warning = FALSE}
+set.seed(123)
+rep_df <- expand.grid(
+  id        = factor(paste0("S", 1:4)),
+  condition = factor(c("Baseline", "Treatment"))
+)
+
+s_re <- c(S1 = -0.9, S2 = 0.7, S3 = -0.4, S4 = 0.8)
+rep_df$Y <- I(t(sapply(seq_len(nrow(rep_df)), function(i) {
+  cond_eff <- ifelse(rep_df$condition[i] == "Treatment", 1.0 * sin(pi * t_grid), 0)
+  cos(2 * pi * t_grid) + cond_eff + s_re[as.character(rep_df$id[i])] +
+    rnorm(length(t_grid), sd = 0.2)
+})))
+
+fit_rep <- pffr(
+  Y ~ condition + s(id, bs = "re"),
+  yind = t_grid,
+  data = rep_df
+)
+
+individual_pffr_plt(
+  fit_rep,
+  data          = rep_df,
+  id_col        = "id",
+  condition_col = "condition"
+)
+```
