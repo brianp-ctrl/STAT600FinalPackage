@@ -102,16 +102,17 @@ rep_df <- expand.grid(
   id        = factor(paste0("S", 1:4)),
   condition = factor(c("Baseline", "Treatment"))
 )
+rep_df$is_treat <- as.numeric(rep_df$condition == "Treatment")
 
 s_re <- c(S1 = -0.9, S2 = 0.7, S3 = -0.4, S4 = 0.8)
 rep_df$Y <- I(t(sapply(seq_len(nrow(rep_df)), function(i) {
-  cond_eff <- ifelse(rep_df$condition[i] == "Treatment", 1.0 * sin(pi * t_grid), 0)
+  cond_eff <- rep_df$is_treat[i] * (2.0 + 1.0 * sin(pi * t_grid))
   cos(2 * pi * t_grid) + cond_eff + s_re[as.character(rep_df$id[i])] +
-    rnorm(length(t_grid), sd = 0.2)
+    rnorm(length(t_grid), sd = 0.25)
 })))
 
-fit_rep <- pffr(
-  Y ~ condition + s(id, bs = "re"),
+fit_rep <- refund::pffr(
+  Y ~ is_treat + s(id, bs = "re"),
   yind = t_grid,
   data = rep_df
 )
