@@ -1,5 +1,5 @@
 Package: STAT600FinalPackage
-Title: Plot of Predicted and actual trajectory plots form pffr models
+Title: Plot of Predicted and actual trajectory plots from pffr models
 Version: 0.0.0.9000
 Authors@R: 
     person("Seong Won (Brian)", "Park", , "brian1270@gmail.com", role = c("aut", "cre"))
@@ -9,10 +9,10 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
     ggplot2,
-    stats
+    stats,
+    refund
 Suggests:
     knitr,
-    refund,
     rmarkdown,
     testthat (>= 3.0.0)
 Config/roxygen2/version: 8.1.0
