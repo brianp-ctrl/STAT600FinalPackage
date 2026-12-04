@@ -65,7 +65,11 @@ test_that("missing response values are masked and where_to_save writes PNG clean
   tmp_dir <- file.path(tempdir(), "pffr_plt_test_out")
   on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
 
-  p_na <- individual_pffr_plt(fit, data = sim_na, id_col = "subject_id", where_to_save = tmp_dir)
+  # It should throw a warning since the directory doesn't exist.
+  expect_warning(
+    p_na <- individual_pffr_plt(fit, data = sim_na, id_col = "subject_id", where_to_save = tmp_dir),
+    "does not exist; creating it now"
+  )
 
   # Unobserved windows for subj_1 should be dropped rather than extrapolated
   subj1_times <- subset(p_na$data, id == "subj_1" & Type == "Predicted")$yind
