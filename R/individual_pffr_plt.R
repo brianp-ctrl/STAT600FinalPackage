@@ -12,7 +12,9 @@ utils::globalVariables(c("yind", "Value", "Type", "curve_id", "condition"))
 #' specific individuals rather than all the plots across all individual,
 #' you can provide the specific ids here to view the plots of only selected few. Defaults to \code{NULL}.
 #' @param include_re Logical input to decide whether to include subject random effects. Defaults to \code{TRUE}.
-#' @param where_to_save Optional directory path to save the plot PNG. Defaults to \code{NULL}.
+#' @param where_to_save Optional directory path to save the plot PNG. Defaults to \code{NULL}.If the specified
+#'   directory does not exist, it will be created recursively and a warning
+#'   will be issued to notify the user of the filesystem modification.
 #' @param condition_col Optional column name specifying treatment/condition levels when
 #' subjects have repeated measurements across conditions. Defaults to \code{NULL}.
 #'
@@ -28,7 +30,7 @@ utils::globalVariables(c("yind", "Value", "Type", "curve_id", "condition"))
 #'   group = factor(c("A", "A", "B", "B"))
 #' )
 #' sim_df$Y <- I(matrix(rnorm(80), nrow = 4, ncol = 20))
-#' fit <- pffr(Y ~ group + s(subject_id, bs = "re"), yind = t_grid, data = sim_df)
+#' fit <- refund::pffr(Y ~ group + s(subject_id, bs = "re"), yind = t_grid, data = sim_df)
 #' individual_pffr_plt(fit, data = sim_df, id_col = "subject_id")
 #'
 #'
@@ -152,6 +154,10 @@ individual_pffr_plt = function(model,
     if (!is.null(where_to_save)) {
       # If the provided directory does not exist, we are creating it for the user
       if (!dir.exists(where_to_save)) {
+        warning(
+          sprintf("Directory '%s' does not exist; creating it now.", where_to_save),
+          call. = FALSE
+        )
         dir.create(where_to_save, recursive = TRUE)
       }
       ggplot2::ggsave(

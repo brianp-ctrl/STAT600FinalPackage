@@ -33,7 +33,9 @@ subjects have repeated measurements across conditions. Defaults to \code{NULL}.}
 
 \item{include_re}{Logical input to decide whether to include subject random effects. Defaults to \code{TRUE}.}
 
-\item{where_to_save}{Optional directory path to save the plot PNG. Defaults to \code{NULL}.}
+\item{where_to_save}{Optional directory path to save the plot PNG. Defaults to \code{NULL}.If the specified
+directory does not exist, it will be created recursively and a warning
+will be issued to notify the user of the filesystem modification.}
 }
 \value{
 A \code{ggplot} object.
@@ -50,7 +52,7 @@ sim_df <- data.frame(
   group = factor(c("A", "A", "B", "B"))
 )
 sim_df$Y <- I(matrix(rnorm(80), nrow = 4, ncol = 20))
-fit <- pffr(Y ~ group + s(subject_id, bs = "re"), yind = t_grid, data = sim_df)
+fit <- refund::pffr(Y ~ group + s(subject_id, bs = "re"), yind = t_grid, data = sim_df)
 individual_pffr_plt(fit, data = sim_df, id_col = "subject_id")
 
 
